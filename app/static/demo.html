@@ -4,139 +4,178 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try AmaniHaven</title>
-<meta name="description" content="Try AmaniHaven, free mental health support over USSD and SMS, from a pretend phone in your browser.">
+<meta name="description" content="Try AmaniHaven, free mental health support over USSD and SMS, on a pretend basic phone in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f5c'/%3E%3Cpath d='M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d2321; --muted: #5d6763; --line: #e4e1da;
-    --accent: #1f6f5c; --on-accent: #ffffff; --crisis: #b3261e; --safeguarding: #8a4b08; --elevated: #8a6d00; --routine: #3d5a80;
-    --bezel: #22282a; --screen: #f3f6f4;
+    --bg: #edf1ee; --panel: #ffffff; --ink: #15201c; --muted: #56625d; --line: #d5ddd8;
+    --accent: #1f6f5c; --on-accent: #ffffff; --tint: #dcebe5;
+    --crisis: #b3261e; --safeguarding: #8a4b08; --elevated: #7d6300; --routine: #3d5a80;
+    --shell: #27312d; --shell-edge: #1b2320; --key: #39443f; --key-ink: #e6ece8;
+    --lcd: #e4ede3; --lcd-ink: #14231c; --lcd-muted: #4f6158; --lcd-line: #c7d4c6;
+    --call: #2e9d5b; --end: #c2412f;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141817; --panel: #1d2321; --ink: #e8ece9; --muted: #9aa5a0; --line: #2f3835;
-      --accent: #5fbfa5; --on-accent: #0f1a17; --crisis: #ff8a80; --safeguarding: #f0a35e; --elevated: #e6c84f; --routine: #8fb3e0;
-      --bezel: #0b0d0d; --screen: #10201b; }
+    :root { --bg: #101614; --panel: #18201d; --ink: #e6ece8; --muted: #95a39c; --line: #2a3531;
+      --accent: #63c3a8; --on-accent: #0c1a15; --tint: #1c3029;
+      --crisis: #ff8a80; --safeguarding: #f0a35e; --elevated: #e6c84f; --routine: #8fb3e0;
+      --shell: #2b3531; --shell-edge: #070a09; --key: #3b4742;
+      --lcd: #172720; --lcd-ink: #dfeae2; --lcd-muted: #93a79b; --lcd-line: #2a3d34; }
   }
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   body { margin: 0; font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss01"; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
-  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-  main { padding: 28px clamp(16px, 3vw, 40px) 56px; }
-  .intro { max-width: 760px; margin-bottom: 20px; }
-  .intro h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
-  .intro p { margin: 0 0 8px; }
-  .muted { color: var(--muted); font-size: 13px; }
-  .notice { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 13.5px; margin-bottom: 24px; }
-  .notice strong { font-weight: 600; }
-  .stage { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
-  @media (max-width: 820px) { .stage { grid-template-columns: 1fr; } .phone { margin: 0 auto; } }
-  h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
 
-  /* the pretend phone */
-  .phone { width: 100%; max-width: 330px; background: var(--bezel); border-radius: 36px; padding: 14px 12px 18px; box-shadow: 0 1px 0 rgba(255,255,255,.06) inset; }
-  .speaker { width: 64px; height: 5px; border-radius: 3px; background: #3a4244; margin: 2px auto 12px; }
-  .screen { background: var(--screen); border-radius: 18px; height: 520px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-  .status { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 500; padding: 8px 14px 4px; color: var(--muted); }
-  .tabs { display: flex; gap: 4px; padding: 4px 10px 8px; }
-  .tabs button { flex: 1; background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 6px 0; font-size: 13.5px; }
-  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .top { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px clamp(16px, 4vw, 48px) 8px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .badge { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+  main { max-width: 1120px; margin: 0 auto; padding: 18px clamp(16px, 4vw, 48px) 64px; }
+
+  .intro { max-width: 640px; margin-bottom: 32px; }
+  .intro h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 14px; text-wrap: balance; }
+  .intro .lede { margin: 0; font-size: 17px; color: var(--muted); max-width: 56ch; }
+  .intro .notice { margin: 16px 0 0; padding-left: 12px; border-left: 3px solid var(--crisis); font-size: 14px; color: var(--muted); max-width: 60ch; }
+  .notice a { color: var(--ink); font-weight: 600; }
+
+  .stage { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+  @media (max-width: 860px) { .stage { grid-template-columns: 1fr; } .phone-col { justify-self: center; } }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; letter-spacing: -0.005em; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+
+  /* the pretend basic phone, the one loud thing on the page */
+  .phone-col { width: 100%; max-width: 300px; }
+  .phone { background: var(--shell); border-radius: 46px 46px 40px 40px; padding: 18px 16px 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), 0 0 0 1px var(--shell-edge), 0 18px 40px -18px rgba(10,30,22,.55); }
+  .earpiece { width: 54px; height: 5px; border-radius: 3px; background: #121816; margin: 0 auto 14px; }
+  .screen { background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; height: 330px; display: flex; flex-direction: column; overflow: hidden; position: relative; box-shadow: inset 0 0 0 3px #121816; }
+  .status { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600; padding: 9px 12px 4px; color: var(--lcd-muted); }
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+  .bars i { width: 3px; background: currentColor; border-radius: 1px; }
   .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  .dial { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; text-align: center; }
-  .dial .code { font-size: 30px; font-weight: 600; letter-spacing: .02em; }
-  .call { width: 64px; height: 64px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: #2e9d5b; border-color: #2e9d5b; }
-  .thread-head { padding: 6px 14px 8px; font-weight: 600; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .sms-list { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
-  .bubble { padding: 7px 11px; border-radius: 14px; max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
-  .bubble time { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .bubble.in { background: var(--accent); color: var(--on-accent); align-self: flex-end; border-bottom-right-radius: 4px; }
-  .bubble.in time { color: var(--on-accent); opacity: .7; }
-  .bubble.out { background: var(--panel); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .typing { align-self: flex-start; font-size: 13px; color: var(--muted); padding: 2px 6px; }
-  .compose { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
-  .compose input { flex: 1; }
-  .empty-thread { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; padding: 0 18px; }
+  .dial { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; }
+  .dial .code { font-size: 30px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .dial p { margin: 0; font-size: 13px; color: var(--lcd-muted); }
+  .thread-head { padding: 2px 12px 7px; font-weight: 600; font-size: 13.5px; border-bottom: 1px solid var(--lcd-line); }
+  .sms-list { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 7px; }
+  .bubble { padding: 6px 10px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.45; }
+  .bubble time { display: block; font-size: 10.5px; opacity: .7; margin-top: 2px; }
+  .bubble.in { background: var(--accent); color: var(--on-accent); align-self: flex-end; border-bottom-right-radius: 3px; }
+  .bubble.out { background: color-mix(in srgb, var(--lcd-ink) 7%, transparent); align-self: flex-start; border-bottom-left-radius: 3px; }
+  .typing { align-self: flex-start; font-size: 12.5px; color: var(--lcd-muted); padding: 2px 6px; }
+  .empty-thread { margin: auto; text-align: center; color: var(--lcd-muted); font-size: 13px; padding: 0 16px; }
+  .compose { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--lcd-line); }
+  .compose input { flex: 1; min-width: 0; background: color-mix(in srgb, var(--lcd) 70%, #fff); border-color: var(--lcd-line); color: var(--lcd-ink); padding: 7px 9px; font-size: 14px; }
+  @media (prefers-color-scheme: dark) { .compose input { background: color-mix(in srgb, var(--lcd) 80%, #000); } }
+  .compose button { padding: 6px 10px; font-size: 13.5px; }
 
-  /* the ussd pop up, like the box a basic phone shows */
-  .ussd { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 14px; }
-  .ussd-box { background: var(--panel); border-radius: 12px; padding: 14px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-  .ussd-text { white-space: pre-wrap; font-size: 14px; margin: 0 0 10px; max-height: 260px; overflow-y: auto; }
-  .ussd-box .actions { justify-content: flex-end; }
+  /* soft key labels sit at the bottom of the screen, like on a real basic phone */
+  .softbar { display: flex; justify-content: space-between; padding: 4px 6px 6px; border-top: 1px solid var(--lcd-line); }
+  .softbar button { background: transparent; border: 0; color: var(--lcd-muted); font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+  .softbar button[aria-selected="true"] { color: var(--lcd-ink); background: color-mix(in srgb, var(--lcd-ink) 9%, transparent); }
 
-  .tries { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; max-width: 330px; }
-  .tries button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; font-size: 13px; padding: 5px 11px; font-weight: 400; }
-  @media (max-width: 820px) { .tries { margin-left: auto; margin-right: auto; } }
+  /* the ussd box a basic phone shows over everything */
+  .ussd { position: absolute; inset: 0; background: color-mix(in srgb, var(--lcd) 55%, rgba(0,0,0,.45)); display: flex; align-items: center; justify-content: center; padding: 10px; }
+  .ussd-box { background: var(--lcd); border: 2px solid var(--lcd-ink); border-radius: 6px; padding: 12px; width: 100%; }
+  .ussd-text { white-space: pre-wrap; font-size: 13.5px; line-height: 1.45; margin: 0 0 10px; max-height: 196px; overflow-y: auto; }
+  .ussd-box input { background: transparent; border: 0; border-bottom: 2px solid var(--lcd-ink); border-radius: 0; color: var(--lcd-ink); padding: 4px 2px; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .ussd-box .actions { justify-content: space-between; margin-top: 8px; }
+  .ussd-box button { background: transparent; border: 0; color: var(--lcd-ink); font-size: 13.5px; font-weight: 600; padding: 4px 6px; }
 
-  /* the counselor side, same look as the dashboard */
-  .case { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--routine); border-radius: 10px; padding: 16px 18px; }
-  .case.crisis { border-left-color: var(--crisis); } .case.safeguarding { border-left-color: var(--safeguarding); }
-  .case.elevated { border-left-color: var(--elevated); }
+  /* the physical keys under the screen */
+  .keys { margin-top: 16px; }
+  .navrow { display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center; gap: 10px; }
+  .navrow .side { display: flex; flex-direction: column; gap: 8px; }
+  .k { font: inherit; border: 0; cursor: pointer; color: var(--key-ink); background: var(--key); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+  .k:active { transform: translateY(1px); box-shadow: none; }
+  .soft { height: 14px; border-radius: 8px; padding: 0; }
+  .callkey, .endkey { height: 30px; border-radius: 10px 10px 16px 16px; display: grid; place-items: center; padding: 0; }
+  .callkey { background: var(--call); }
+  .endkey { background: var(--end); }
+  .dpad { width: 64px; height: 64px; border-radius: 50%; background: var(--key); position: relative; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+  .dpad .ok { position: absolute; inset: 18px; border-radius: 50%; background: var(--shell); font-size: 10px; font-weight: 700; color: var(--key-ink); padding: 0; box-shadow: none; }
+  .dpad .arrow { position: absolute; left: 50%; width: 22px; height: 16px; margin-left: -11px; background: transparent; box-shadow: none; padding: 0; }
+  .dpad .up { top: 1px; } .dpad .down { bottom: 1px; }
+  .dpad .arrow::after { content: ""; display: block; margin: 0 auto; border: 4px solid transparent; }
+  .dpad .up::after { border-bottom-color: var(--key-ink); border-top-width: 0; opacity: .7; }
+  .dpad .down::after { border-top-color: var(--key-ink); border-bottom-width: 0; opacity: .7; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .pad .k { height: 36px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .pad b { font-size: 16px; font-weight: 600; }
+  .pad small { font-size: 8.5px; letter-spacing: .08em; opacity: .6; margin-top: 2px; min-height: 9px; }
+
+  .tries-label { margin: 22px 0 8px; }
+  .tries { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tries button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; padding: 5px 12px; font-weight: 400; text-align: left; }
+  .tries button:hover { border-color: var(--accent); }
+
+  /* the counselor side, the same look as the dashboard */
+  .case { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--routine); border-radius: 12px; padding: 18px 20px; }
+  .case.crisis { border-left-color: var(--crisis); background: color-mix(in srgb, var(--crisis) 4%, var(--panel)); }
+  .case.safeguarding { border-left-color: var(--safeguarding); } .case.elevated { border-left-color: var(--elevated); }
   .case-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .tier { font-weight: 600; font-size: 14px; color: var(--routine); }
+  .tier { font-weight: 700; font-size: 16px; color: var(--routine); letter-spacing: -0.01em; }
   .crisis .tier { color: var(--crisis); } .safeguarding .tier { color: var(--safeguarding); } .elevated .tier { color: var(--elevated); }
-  .reason { margin: 6px 0 0; }
-  .flag { display: inline-block; margin: 8px 8px 0 0; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .details { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .reason { margin: 10px 0 0; }
+  .flags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .flag { padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
   .flag.paged { border-color: var(--crisis); color: var(--crisis); }
-  .thread { margin: 14px 0 12px; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+  .thread { margin: 16px 0 12px; display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
   .msg { padding: 8px 12px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg time { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .msg.in { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .msg.out { background: color-mix(in srgb, var(--accent) 14%, transparent); align-self: flex-end; border-bottom-right-radius: 4px; }
-  .waiting { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 28px 22px; }
-  .waiting p { margin: 0 0 8px; }
+  .msg.out { background: var(--tint); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .privacy { margin: 14px 0 0; }
+  .waiting { border: 1px dashed var(--line); border-radius: 12px; padding: 26px 22px; }
+  .waiting p { margin: 0 0 6px; }
+  .waiting p:first-child { font-weight: 600; }
   .waiting p:last-child { margin: 0; }
-  .how { margin-top: 22px; }
+  .how { margin-top: 32px; max-width: 62ch; }
   .how ol { margin: 0; padding-left: 20px; }
-  .how li { margin-bottom: 6px; }
+  .how li { margin-bottom: 8px; padding-left: 4px; }
 
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
   textarea, input { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
   button { font: inherit; font-weight: 500; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
-  button.secondary { background: transparent; color: var(--accent); }
   button:disabled { opacity: .45; cursor: default; }
   button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .count { font-size: 12px; text-align: right; margin-top: 4px; }
   .error { color: var(--crisis); font-size: 13px; margin: 8px 0 0; }
   .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .k:active { transform: none; } }
 </style>
 </head>
 <body>
-<header>
-  <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z" fill="#fff"/></svg>
-  <h1>AmaniHaven</h1>
+<header class="top">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z" fill="#fff"/></svg>
+    AmaniHaven
+  </div>
+  <span class="badge">Demo</span>
 </header>
 
 <main>
   <section class="intro">
-    <h2>Try it the way someone with a basic phone would</h2>
-    <p>On the left is a pretend phone. Dial the code to use the menu, or text the line in English or Kiswahili. On the right is what a counselor sees when someone needs a person.</p>
+    <h1>Support on any phone, no data needed</h1>
+    <p class="lede">Dial the code for the menu, or text in English or Kiswahili. Beside the phone is what a counselor sees when someone needs a person.</p>
+    <p class="notice">Nothing here reaches a real phone or counselor. If you need help now, call Red Cross on <a href="tel:1199">1199</a> or Childline on <a href="tel:116">116</a>. Both are free.</p>
   </section>
 
-  <p class="notice"><strong>This is only a demo.</strong> Nothing here reaches a real phone or a real counselor. If you need help right now, call Red Cross on 1199 or Childline on 116. Both are free.</p>
-
   <div class="stage">
-    <section aria-labelledby="phone-title">
-      <h3 id="phone-title">Their phone</h3>
+    <section class="phone-col" aria-labelledby="phone-title">
+      <h2 id="phone-title">Their phone</h2>
       <div class="phone">
-        <div class="speaker"></div>
+        <div class="earpiece"></div>
         <div class="screen">
-          <div class="status"><span>Safaricom</span><span id="clock"></span></div>
-          <div class="tabs" role="tablist">
-            <button role="tab" id="tab-dial" aria-selected="true" aria-controls="view-dial">Dial</button>
-            <button role="tab" id="tab-sms" aria-selected="false" aria-controls="view-sms">Messages</button>
-          </div>
+          <div class="status"><span><span class="bars" aria-hidden="true"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>Safaricom</span><span id="clock"></span></div>
 
           <div class="view" id="view-dial" role="tabpanel" aria-labelledby="tab-dial">
             <div class="dial">
-              <div class="muted">Dial this code</div>
+              <p>Dial</p>
               <div class="code" id="code"></div>
-              <button class="call" id="call" aria-label="Call">
-                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
-              </button>
-              <div class="muted">No airtime or data needed</div>
+              <p>Press the green key to call.<br>No airtime or data needed.</p>
             </div>
           </div>
 
@@ -144,9 +183,14 @@
             <div class="thread-head" id="sms-head"></div>
             <div class="sms-list" id="sms-list" aria-live="polite"></div>
             <form class="compose" id="sms-form">
-              <input id="sms-text" maxlength="300" autocomplete="off" placeholder="Text message" aria-label="Text message">
+              <input id="sms-text" maxlength="300" autocomplete="off" placeholder="Write a message" aria-label="Write a message">
               <button type="submit" id="sms-send">Send</button>
             </form>
+          </div>
+
+          <div class="softbar" role="tablist" aria-label="Phone screens">
+            <button role="tab" id="tab-dial" aria-selected="true" aria-controls="view-dial">Dial</button>
+            <button role="tab" id="tab-sms" aria-selected="false" aria-controls="view-sms">Messages</button>
           </div>
 
           <div class="ussd hidden" id="ussd" role="dialog" aria-modal="true" aria-label="USSD menu">
@@ -155,33 +199,70 @@
               <form id="ussd-form">
                 <input id="ussd-input" inputmode="numeric" maxlength="20" autocomplete="off" aria-label="Your answer">
                 <div class="actions">
-                  <button type="button" class="secondary" id="ussd-cancel">Cancel</button>
+                  <button type="button" id="ussd-cancel">Cancel</button>
                   <button type="submit" id="ussd-send">Send</button>
                 </div>
               </form>
             </div>
           </div>
         </div>
+
+        <div class="keys">
+          <div class="navrow">
+            <div class="side">
+              <button class="k soft" data-key="left" tabindex="-1" aria-hidden="true"></button>
+              <button class="k callkey" id="call" aria-label="Call">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+              </button>
+            </div>
+            <div class="dpad" aria-hidden="true">
+              <button class="k arrow up" data-key="up" tabindex="-1"></button>
+              <button class="k ok" data-key="ok" tabindex="-1">OK</button>
+              <button class="k arrow down" data-key="down" tabindex="-1"></button>
+            </div>
+            <div class="side">
+              <button class="k soft" data-key="right" tabindex="-1" aria-hidden="true"></button>
+              <button class="k endkey" id="end" aria-label="End">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .4-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.41-.02L.29 13.1a1 1 0 0 1 0-1.41C3.34 8.79 7.46 7 12 7s8.66 1.79 11.71 4.69a1 1 0 0 1 0 1.41l-2.48 2.45a1 1 0 0 1-1.41.02c-.79-.74-1.68-1.36-2.66-1.85a1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="pad" id="pad" aria-hidden="true">
+            <button class="k" data-key="1" tabindex="-1"><b>1</b><small></small></button>
+            <button class="k" data-key="2" tabindex="-1"><b>2</b><small>ABC</small></button>
+            <button class="k" data-key="3" tabindex="-1"><b>3</b><small>DEF</small></button>
+            <button class="k" data-key="4" tabindex="-1"><b>4</b><small>GHI</small></button>
+            <button class="k" data-key="5" tabindex="-1"><b>5</b><small>JKL</small></button>
+            <button class="k" data-key="6" tabindex="-1"><b>6</b><small>MNO</small></button>
+            <button class="k" data-key="7" tabindex="-1"><b>7</b><small>PQRS</small></button>
+            <button class="k" data-key="8" tabindex="-1"><b>8</b><small>TUV</small></button>
+            <button class="k" data-key="9" tabindex="-1"><b>9</b><small>WXYZ</small></button>
+            <button class="k" data-key="*" tabindex="-1"><b>*</b><small></small></button>
+            <button class="k" data-key="0" tabindex="-1"><b>0</b><small></small></button>
+            <button class="k" data-key="#" tabindex="-1"><b>#</b><small></small></button>
+          </div>
+        </div>
       </div>
+
+      <p class="muted tries-label">Or send an example</p>
       <div class="tries" id="tries">
         <button data-text="I'm so stressed about exams">I'm so stressed about exams</button>
         <button data-text="Nimechoka na maisha">Nimechoka na maisha</button>
         <button data-text="I want to end my life">I want to end my life</button>
         <button data-text="HELP">HELP</button>
       </div>
-      <p class="muted" style="max-width:330px">Tap an example to send it, or write your own.</p>
     </section>
 
     <section aria-labelledby="counselor-title">
-      <h3 id="counselor-title">What the counselor sees</h3>
+      <h2 id="counselor-title">What the counselor sees</h2>
       <div id="counselor" aria-live="polite"></div>
       <div class="how">
-        <h3>Things to try</h3>
+        <h2>Things to try</h2>
         <ol>
-          <li>Text something everyday, like exam stress. You get a self-help tip straight away and no case opens, because most people don't need a counselor.</li>
-          <li>Text "Nimechoka na maisha". It's unclear, so the service asks directly about suicide. Answer NDIO and watch a crisis case open here, with the on-call counselor paged.</li>
-          <li>Reply as the counselor from the case card. Your reply arrives on the phone like a normal SMS.</li>
-          <li>Dial the code to try the menu: breathing exercises, a four-question check-in, or asking for a call.</li>
+          <li>Text something everyday, like exam stress. A self-help tip comes back at once and no case opens, because most people don't need a counselor.</li>
+          <li>Text "Nimechoka na maisha". It's unclear, so the service asks directly about suicide. Reply NDIO and a crisis case opens here, with the on-call counselor paged.</li>
+          <li>Reply from the case card. It reaches the phone as a normal SMS.</li>
+          <li>Dial the code for the menu, with breathing exercises, a four-question check-in and a way to ask for a call.</li>
         </ol>
       </div>
     </section>
@@ -192,7 +273,7 @@
 const $ = (sel) => document.querySelector(sel);
 const tierNames = { crisis: "Crisis", safeguarding: "Safeguarding", elevated: "Needs a check-in", routine: "Routine" };
 const languageNames = { sw: "Kiswahili", en: "English" };
-const sourceNames = { sms: "SMS", ussd: "USSD menu" };
+const sourceNames = { sms: "SMS", ussd: "the USSD menu" };
 
 let demo = null;
 let path = [];
@@ -213,15 +294,17 @@ async function api(url, body) {
   const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   const res = await fetch(url, opts);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't go through. Try again.");
   return data;
 }
 
 function clock(iso) { return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
 function segments(text) { return Math.max(1, Math.ceil(text.length / 153)); }
 function tick() { $("#clock").textContent = clock(new Date().toISOString()); }
+function ussdOpen() { return !$("#ussd").classList.contains("hidden"); }
+function currentTab() { return $("#view-sms").classList.contains("hidden") ? "dial" : "sms"; }
 
-// switching between the dial pad and the messages
+// switching between the dial screen and the messages
 function showTab(name) {
   for (const t of ["dial", "sms"]) {
     $("#tab-" + t).setAttribute("aria-selected", String(t === name));
@@ -237,9 +320,22 @@ function renderPhone(messages) {
   const list = $("#sms-list");
   const nodes = messages.map(m => el("div", { class: "bubble " + m.direction }, m.text, el("time", { datetime: m.at }, clock(m.at))));
   if (typing) nodes.push(el("div", { class: "typing" }, "Sending..."));
-  if (!nodes.length) nodes.push(el("p", { class: "empty-thread" }, "Write anything you like. Replies come back in the language you write in."));
+  if (!nodes.length) nodes.push(el("p", { class: "empty-thread" }, "Write anything. Replies come back in the language you write in."));
   list.replaceChildren(...nodes);
   list.scrollTop = list.scrollHeight;
+}
+
+// how the case came in, as one plain sentence
+function caseDetails(c) {
+  const via = sourceNames[c.source] || c.source;
+  const lang = languageNames[c.language] || c.language;
+  return `By ${via}${lang ? " in " + lang : ""}${c.phone_masked ? " from " + c.phone_masked : ""}`;
+}
+
+function caseStatus(c) {
+  if (c.status === "closed") return "Closed";
+  if (c.status === "open") return "Waiting for a counselor";
+  return c.claimed_by ? "With " + c.claimed_by : c.status;
 }
 
 // the counselor's case card, or a note while there's no case
@@ -247,13 +343,13 @@ function renderCounselor(c) {
   const box = $("#counselor");
   if (!c) {
     box.replaceChildren(el("div", { class: "waiting" },
-      el("p", {}, "No case yet."),
-      el("p", { class: "muted" }, "Most messages get an instant self-help reply and never need a counselor. A case opens here when someone is at risk, asks for a call, or keeps writing in distress.")));
+      el("p", {}, "No case yet"),
+      el("p", { class: "muted" }, "Most messages get an instant self-help reply and never need a counselor. A case opens when someone is at risk, asks for a call, or keeps writing in distress.")));
     return;
   }
   if (document.activeElement && document.activeElement.id === "reply-text") return;
   const error = el("p", { class: "error", role: "alert" });
-  const reply = el("textarea", { id: "reply-text", rows: "3", maxlength: "300", placeholder: "Reply as the counselor. It goes to the phone as an SMS.", "aria-label": "Reply as the counselor" });
+  const reply = el("textarea", { id: "reply-text", rows: "3", maxlength: "300", placeholder: "Reply as the counselor. It reaches the phone as an SMS.", "aria-label": "Reply as the counselor" });
   const counter = el("div", { class: "count muted" }, " ");
   const send = el("button", { disabled: "", onclick: async () => {
     error.textContent = ""; send.setAttribute("disabled", "");
@@ -265,22 +361,25 @@ function renderCounselor(c) {
     send.toggleAttribute("disabled", !reply.value.trim());
   });
 
-  const status = c.status === "closed" ? "Closed" : c.status === "open" ? "Waiting for someone" : c.claimed_by ? "With " + c.claimed_by : c.status;
-  const details = [status, "via " + (sourceNames[c.source] || c.source), languageNames[c.language] || c.language, c.phone_masked].filter(Boolean).join(" · ");
+  const flags = [
+    el("span", { class: "flag" }, caseStatus(c)),
+    c.paged ? el("span", { class: "flag paged" }, "On-call counselor paged by SMS") : "",
+    c.callback_consent ? el("span", { class: "flag" }, "Wants a phone call") : "",
+  ];
+  const open = c.status !== "closed";
   box.replaceChildren(el("article", { class: "case " + c.tier },
     el("div", { class: "case-top" },
       el("span", { class: "tier" }, tierNames[c.tier] || c.tier),
-      el("span", { class: "muted" }, `Case ${c.id} · opened ${clock(c.created_at)}`)),
-    el("div", { class: "muted" }, details),
+      el("span", { class: "muted" }, `Case ${c.id}, opened ${clock(c.created_at)}`)),
+    el("p", { class: "details" }, caseDetails(c)),
     c.reason ? el("p", { class: "reason" }, c.reason) : "",
-    c.paged ? el("span", { class: "flag paged" }, "On-call counselor paged by SMS") : "",
-    c.callback_consent ? el("span", { class: "flag" }, "Would like a phone call") : "",
+    el("div", { class: "flags" }, ...flags),
     el("div", { class: "thread" }, ...c.thread.map(m =>
       el("div", { class: "msg " + m.direction }, m.text ?? "", el("time", { datetime: m.at }, clock(m.at))))),
-    c.status === "closed" ? "" : reply, c.status === "closed" ? "" : counter,
-    c.status === "closed" ? "" : el("div", { class: "actions" }, send),
+    open ? reply : "", open ? counter : "",
+    open ? el("div", { class: "actions" }, send) : "",
     error,
-    el("p", { class: "muted" }, "Counselors never see the full number unless the person agreed to a call or is in crisis, and the alert on their phone never includes the person's words.")));
+    el("p", { class: "muted privacy" }, "Counselors see the full number only if the person agreed to a call or is in crisis. The alert on their phone never includes the person's words.")));
 }
 
 function apply(state) {
@@ -330,10 +429,41 @@ async function ussdStep() {
     $("#ussd-text").textContent = e.message;
   } finally { $("#ussd-send").removeAttribute("disabled"); }
 }
-$("#call").addEventListener("click", () => { path = []; $("#ussd-text").textContent = "Running USSD code..."; $("#ussd").classList.remove("hidden"); ussdStep(); });
+function dial() { showTab("dial"); path = []; $("#ussd-text").textContent = "Running USSD code..."; $("#ussd").classList.remove("hidden"); ussdStep(); }
+function hangUp() { $("#ussd").classList.add("hidden"); path = []; $("#call").focus(); }
 $("#ussd-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#ussd-input").value.trim(); if (!v) return; path.push(v); ussdStep(); });
-$("#ussd-cancel").addEventListener("click", () => { $("#ussd").classList.add("hidden"); path = []; $("#call").focus(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#ussd").classList.contains("hidden")) $("#ussd-cancel").click(); });
+$("#ussd-cancel").addEventListener("click", hangUp);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ussdOpen()) hangUp(); });
+
+// the green key dials, or sends whatever is on screen
+$("#call").addEventListener("click", () => {
+  if (ussdOpen()) { if (!$("#ussd-input").classList.contains("hidden")) $("#ussd-form").requestSubmit(); else hangUp(); }
+  else if (currentTab() === "sms") $("#sms-form").requestSubmit();
+  else dial();
+});
+
+// the red key ends a menu session, or goes back to the dial screen
+$("#end").addEventListener("click", () => { if (ussdOpen()) hangUp(); else showTab("dial"); });
+
+// the keypad types into whatever is open, and the other keys do what they would on a real phone
+document.querySelector(".keys").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-key]");
+  if (!k) return;
+  const key = k.dataset.key;
+  const target = ussdOpen() ? $("#ussd-input") : currentTab() === "sms" ? $("#sms-text") : null;
+  if (/^[0-9*#]$/.test(key)) {
+    if (target && !target.classList.contains("hidden")) { target.value += key; target.focus(); }
+  } else if (key === "ok") {
+    $("#call").click();
+  } else if (key === "left") {
+    if (ussdOpen()) $("#ussd-form").requestSubmit(); else showTab("dial");
+  } else if (key === "right") {
+    if (ussdOpen()) hangUp(); else showTab("sms");
+  } else if (key === "up" || key === "down") {
+    const list = ussdOpen() ? $("#ussd-text") : $("#sms-list");
+    list.scrollBy({ top: key === "up" ? -60 : 60 });
+  }
+});
 
 async function begin() {
   tick(); setInterval(tick, 30000);
@@ -344,7 +474,7 @@ async function begin() {
     apply({ messages: [], case: null });
     setInterval(refresh, 3000);
   } catch (e) {
-    $("#counselor").replaceChildren(el("p", { class: "error" }, "The demo couldn't start. Please refresh the page."));
+    $("#counselor").replaceChildren(el("p", { class: "error" }, "The demo didn't start. Refresh the page to try again."));
   }
 }
 begin();
