@@ -11,79 +11,102 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d2321; --muted: #5d6763; --line: #e4e1da;
-    --accent: #1f6f5c; --on-accent: #ffffff; --crisis: #b3261e; --safeguarding: #8a4b08; --elevated: #8a6d00; --routine: #3d5a80;
+    --bg: #edf1ee; --panel: #ffffff; --ink: #15201c; --muted: #56625d; --line: #d5ddd8;
+    --accent: #1f6f5c; --on-accent: #ffffff; --tint: #dcebe5;
+    --crisis: #b3261e; --safeguarding: #8a4b08; --elevated: #7d6300; --routine: #3d5a80;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141817; --panel: #1d2321; --ink: #e8ece9; --muted: #9aa5a0; --line: #2f3835;
-      --accent: #5fbfa5; --on-accent: #0f1a17; --crisis: #ff8a80; --safeguarding: #f0a35e; --elevated: #e6c84f; --routine: #8fb3e0; }
+    :root { --bg: #101614; --panel: #18201d; --ink: #e6ece8; --muted: #95a39c; --line: #2a3531;
+      --accent: #63c3a8; --on-accent: #0c1a15; --tint: #1c3029;
+      --crisis: #ff8a80; --safeguarding: #f0a35e; --elevated: #e6c84f; --routine: #8fb3e0; }
   }
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   body { margin: 0; font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss01"; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 1; }
-  h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+
+  header { position: sticky; top: 0; z-index: 1; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .brand svg { flex: none; }
-  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
-  .muted { color: var(--muted); font-size: 13px; }
-  .case { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--routine); border-radius: 10px; margin-bottom: 16px; padding: 16px 18px; }
-  .case.crisis { border-left-color: var(--crisis); } .case.safeguarding { border-left-color: var(--safeguarding); }
-  .case.elevated { border-left-color: var(--elevated); }
+  h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; margin: 0; }
+  .who { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+  /* how many cases of each kind are open, coloured like the cards */
+  .counts { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+  .count-item { display: inline-flex; align-items: center; gap: 6px; }
+  .count-item i { width: 8px; height: 8px; border-radius: 50%; background: var(--routine); }
+  .count-item.crisis { color: var(--crisis); font-weight: 600; } .count-item.crisis i { background: var(--crisis); }
+  .count-item.safeguarding i { background: var(--safeguarding); } .count-item.elevated i { background: var(--elevated); }
+
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 56px; }
+  .case { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--routine); border-radius: 12px; margin-bottom: 16px; padding: 18px 20px; }
+  .case.crisis { border-left-color: var(--crisis); background: color-mix(in srgb, var(--crisis) 4%, var(--panel)); }
+  .case.safeguarding { border-left-color: var(--safeguarding); } .case.elevated { border-left-color: var(--elevated); }
   .case-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .tier { font-weight: 600; font-size: 14px; color: var(--routine); }
+  .tier { font-weight: 700; font-size: 16px; color: var(--routine); letter-spacing: -0.01em; }
   .crisis .tier { color: var(--crisis); } .safeguarding .tier { color: var(--safeguarding); } .elevated .tier { color: var(--elevated); }
-  .reason { margin: 6px 0 0; }
-  .flag { display: inline-block; margin: 8px 8px 0 0; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
-  .thread { margin: 14px 0 12px; display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
+  .details { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .reason { margin: 10px 0 0; }
+  .flags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .flag { padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .flag.waiting { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+  .thread { margin: 16px 0 12px; display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
   .msg { padding: 8px 12px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg time { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .msg.in { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .msg.out { background: color-mix(in srgb, var(--accent) 14%, transparent); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.out { background: var(--tint); align-self: flex-end; border-bottom-right-radius: 4px; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-  label { font-size: 13px; font-weight: 500; }
+  label { display: block; font-size: 13.5px; font-weight: 500; margin-bottom: 6px; }
   textarea, input { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
   button { font: inherit; font-weight: 500; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
   button.secondary { background: transparent; color: var(--accent); }
-  button.danger { border-color: var(--crisis); background: var(--crisis); }
   button:disabled { opacity: .45; cursor: default; }
   button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .count { font-size: 12px; text-align: right; margin-top: 4px; }
-  .panel { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+  .panel { margin-top: 12px; padding: 14px 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
   .panel p { margin: 0 0 8px; }
-  .phone { font-size: 18px; font-weight: 600; color: var(--accent); text-decoration: none; }
+  .phone { font-size: 20px; font-weight: 700; color: var(--accent); text-decoration: none; font-variant-numeric: tabular-nums; }
   .error { color: var(--crisis); font-size: 13px; margin: 8px 0 0; }
-  .empty { text-align: center; padding: 48px 16px; }
+  .empty { text-align: center; padding: 64px 16px; }
   .empty p { margin: 4px 0; }
-  #login { max-width: 380px; margin: 14vh auto; background: var(--panel); padding: 24px; border-radius: 12px; border: 1px solid var(--line); }
-  #login h1 { margin: 14px 0 6px; font-size: 20px; }
-  #login form { margin-top: 18px; }
+  .empty p:first-child { font-size: 17px; font-weight: 600; }
+
+  #login { max-width: 400px; margin: 14vh auto 0; padding: 0 16px; }
+  #login .card { background: var(--panel); padding: 28px; border-radius: 14px; border: 1px solid var(--line); }
+  #login h1 { margin: 16px 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+  #login p.muted { margin: 0; }
+  #login form { margin-top: 20px; }
   .hidden { display: none; }
 </style>
 </head>
 <body>
 <div id="login">
-  <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z" fill="#fff"/></svg>
-  <h1>Karibu, counselor</h1>
-  <p class="muted">Sign in with the token you were given. It's kept in this tab only and forgotten when you close it.</p>
-  <form id="login-form">
-    <label for="token">Your token</label>
-    <input id="token" type="password" autocomplete="off" required>
-    <div class="actions"><button type="submit">Sign in</button></div>
-    <p id="login-error" class="error" role="alert"></p>
-  </form>
+  <div class="card">
+    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z" fill="#fff"/></svg>
+    <h1>Karibu, counselor</h1>
+    <p class="muted">Sign in with the token you were given. It stays in this tab and is forgotten when you close it.</p>
+    <form id="login-form">
+      <label for="token">Token</label>
+      <input id="token" type="password" autocomplete="off" required>
+      <div class="actions"><button type="submit">Sign in</button></div>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </div>
 </div>
 
 <div id="app" class="hidden">
   <header>
-    <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z" fill="#fff"/></svg>
-      <div>
-        <h1>Open cases</h1>
-        <div id="summary" class="muted"></div>
+    <div class="bar">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M16 24s-7-4.3-7-9.4A3.9 3.9 0 0 1 16 12a3.9 3.9 0 0 1 7 2.6C23 19.7 16 24 16 24z" fill="#fff"/></svg>
+        <div>
+          <h1>Open cases</h1>
+          <div id="summary" class="counts"></div>
+        </div>
       </div>
+      <div class="who"><span id="who" class="muted"></span><button class="secondary" id="logout">Sign out</button></div>
     </div>
-    <div><span id="who" class="muted"></span> <button class="secondary" id="logout">Sign out</button></div>
   </header>
   <main id="cases" aria-live="polite"></main>
 </div>
@@ -96,13 +119,13 @@ let signedIn = false;
 // plain words for what the api sends
 const tierNames = { crisis: "Crisis", safeguarding: "Safeguarding", elevated: "Needs a check-in", routine: "Routine" };
 const languageNames = { sw: "Kiswahili", en: "English" };
-const sourceNames = { sms: "SMS", ussd: "USSD menu" };
+const sourceNames = { sms: "SMS", ussd: "the USSD menu" };
 
 async function api(path, opts = {}) {
   const res = await fetch(path, { ...opts, headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json", ...(opts.headers || {}) } });
-  if (res.status === 401) { if (signedIn) signOut(); throw new Error("You've been signed out. Please sign in again."); }
+  if (res.status === 401) { if (signedIn) signOut(); throw new Error("You've been signed out. Sign in again to carry on."); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+  if (!res.ok) throw new Error(data.detail || "That didn't go through. Try again.");
   return data;
 }
 
@@ -128,6 +151,13 @@ function ago(iso) {
 
 function clock(iso) { return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
 
+// how the case came in, as one plain sentence
+function caseDetails(c) {
+  const via = sourceNames[c.source] || c.source;
+  const lang = languageNames[c.language] || c.language;
+  return `By ${via}${lang ? " in " + lang : ""}${c.phone_masked ? " from " + c.phone_masked : ""}`;
+}
+
 function renderCase(c) {
   const error = el("p", { class: "error", role: "alert" });
   const extra = el("div");
@@ -148,7 +178,7 @@ function renderCase(c) {
 
   // showing a number is logged, so ask first, right here in the card
   const revealPanel = () => openPanel(el("div", { class: "panel" },
-    el("p", {}, "Showing the full number is logged against your name. Only do it if you're about to call."),
+    el("p", {}, "Showing the full number is logged against your name. Only do it when you're about to call."),
     el("div", { class: "actions" },
       el("button", { onclick: async () => {
         error.textContent = "";
@@ -160,17 +190,21 @@ function renderCase(c) {
       el("button", { class: "secondary", onclick: shut }, "Cancel"))));
 
   const closePanel = () => {
-    const note = el("textarea", { rows: "2", id: "note-" + c.id, placeholder: "What happened, any follow-up needed" });
+    const note = el("textarea", { rows: "2", id: "note-" + c.id, placeholder: "What happened and any follow-up needed" });
     openPanel(el("div", { class: "panel" },
-      el("label", { for: "note-" + c.id }, "Closing note (optional, stored encrypted)"), note,
+      el("label", { for: "note-" + c.id }, "Closing note, optional and stored encrypted"), note,
       el("div", { class: "actions" },
         el("button", { onclick: act(() => api(`/api/counselor/cases/${c.id}/close`, { method: "POST", body: JSON.stringify({ note: note.value }) })) }, "Close case"),
         el("button", { class: "secondary", onclick: shut }, "Cancel"))));
     note.focus();
   };
 
-  const status = c.status === "open" ? "Waiting for someone" : c.claimed_by ? "With " + c.claimed_by : c.status;
-  const details = [status, "via " + (sourceNames[c.source] || c.source), languageNames[c.language] || c.language, c.phone_masked].filter(Boolean).join(" · ");
+  const waiting = c.status === "open";
+  const flags = [
+    el("span", { class: "flag" + (waiting ? " waiting" : "") }, waiting ? "Waiting for a counselor" : c.claimed_by ? "With " + c.claimed_by : c.status),
+    c.callback_consent ? el("span", { class: "flag" }, "Wants a phone call") : "",
+    c.opted_out ? el("span", { class: "flag" }, "Texted STOP, so replies are paused until they write again") : "",
+  ];
 
   const thread = el("div", { class: "thread" }, ...c.thread.map(m =>
     el("div", { class: "msg " + m.direction }, m.text ?? "[this message can't be read]", el("time", { datetime: m.at, title: new Date(m.at).toLocaleString() }, clock(m.at)))));
@@ -178,15 +212,14 @@ function renderCase(c) {
   return el("article", { class: "case " + c.tier, "aria-label": `${tierNames[c.tier] || c.tier} case ${c.id}` },
     el("div", { class: "case-top" },
       el("span", { class: "tier" }, tierNames[c.tier] || c.tier),
-      el("span", { class: "muted", title: new Date(c.created_at).toLocaleString() }, `Case ${c.id} · opened ${ago(c.created_at)}`)),
-    el("div", { class: "muted" }, details),
+      el("span", { class: "muted", title: new Date(c.created_at).toLocaleString() }, `Case ${c.id}, opened ${ago(c.created_at)}`)),
+    el("p", { class: "details" }, caseDetails(c)),
     c.reason ? el("p", { class: "reason" }, c.reason) : "",
-    c.callback_consent ? el("span", { class: "flag" }, "Would like a phone call") : "",
-    c.opted_out ? el("span", { class: "flag" }, "Texted STOP, so replies are paused until they write again") : "",
+    el("div", { class: "flags" }, ...flags),
     thread, box, counter,
     el("div", { class: "actions" },
       send,
-      c.status === "open" ? el("button", { class: "secondary", onclick: act(() => api(`/api/counselor/cases/${c.id}/claim`, { method: "POST" })) }, "I'll take this") : "",
+      waiting ? el("button", { class: "secondary", onclick: act(() => api(`/api/counselor/cases/${c.id}/claim`, { method: "POST" })) }, "I'll take this") : "",
       (c.callback_consent || c.tier === "crisis") ? el("button", { class: "secondary", onclick: revealPanel }, "Call them") : "",
       el("button", { class: "secondary", onclick: closePanel }, "Close case")),
     extra, error);
@@ -199,12 +232,14 @@ async function load() {
   const cases = await api("/api/counselor/cases");
   const counts = cases.reduce((a, c) => (a[c.tier] = (a[c.tier] || 0) + 1, a), {});
   const order = ["crisis", "safeguarding", "elevated", "routine"];
-  const parts = order.filter(t => counts[t]).map(t => `${counts[t]} ${(tierNames[t] || t).toLowerCase()}`);
-  $("#summary").textContent = (parts.join(" · ") || "Nothing open") + " · checked " + clock(new Date().toISOString());
+  const items = order.filter(t => counts[t]).map(t =>
+    el("span", { class: "count-item " + t }, el("i", { "aria-hidden": "true" }), `${counts[t]} ${(tierNames[t] || t).toLowerCase()}`));
+  $("#summary").replaceChildren(...(items.length ? items : [el("span", {}, "Nothing open")]),
+    el("span", {}, "Checked " + clock(new Date().toISOString())));
   const list = $("#cases");
   list.replaceChildren(...(cases.length ? cases.map(renderCase) : [el("div", { class: "empty" },
-    el("p", {}, "No open cases right now."),
-    el("p", { class: "muted" }, "New ones will appear here by themselves. This page checks every 15 seconds."))]));
+    el("p", {}, "No open cases"),
+    el("p", { class: "muted" }, "New cases show up here by themselves. The page checks every 15 seconds."))]));
   document.title = (counts.crisis ? `(${counts.crisis}) ` : "") + "AmaniHaven Counselors";
 }
 
