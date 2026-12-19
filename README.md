@@ -62,6 +62,16 @@ Start in the Africa's Talking sandbox and set these callback URLs in their dashb
 
 Then set `SMS_GATEWAY=africastalking`, `AT_USERNAME`, `AT_API_KEY` and `AT_SENDER_ID`. Africa's Talking does not sign its callbacks, so also allow only their IP ranges at your load balancer.
 
+Security
+
+- Callbacks need the `key` from `WEBHOOK_SECRET`, compared in constant time. The access log hides query strings so the key never lands there.
+- Counselor and admin tokens are compared in constant time, and wrong ones are logged as warnings. The dashboard keeps its token in the tab only and forgets it when the tab closes. Use long random tokens, at least 32 characters.
+- Request bodies over 64 KB are refused. An SMS longer than ten segments is cut to that length, never dropped.
+- Claude can only raise a tier, sees at most 1600 characters of each message with angle brackets removed so nobody can write outside the data tags, and makes at most `LLM_DAILY_LIMIT` calls a day. Any failure leaves the rules' verdict.
+- Logs hold masked numbers and message lengths, never message text or full numbers.
+- The retention purge deletes messages, check-ins and closed cases older than `RETENTION_DAYS`, then anyone quiet that long unless their case is still open. DELETE or FUTA erases a person's messages, cases, check-ins and number at once.
+- The public demo starts at most 30 sessions a minute, caps each at 150 actions, and only runs against the Africa's Talking sandbox.
+
 Making it free
 
 The code keeps costs low, but free for the user comes from the deal with the operators.
@@ -105,6 +115,7 @@ Layout
 - `app/static/counselor.html` - Counselor dashboard
 - `app/privacy.py` - Hashing, encryption and number masking
 - `app/headers.py` - Security headers on every response, and the browser runs only our own pages' scripts. The automatic API pages are off in production
+- `app/limits.py` - Request size cap and access log redaction
 - `app/db.py` - Storage, retention purge and right to erasure
 - `app/gateway.py` - Africa's Talking SMS sending
 - `app/demo.py` and `app/static/demo.html` - The public demo page
@@ -120,6 +131,7 @@ All settings come from environment variables, listed with examples in `.env.exam
 - `RETENTION_DAYS` - Days before messages are deleted, defaults to `30`
 - `SMS_GATEWAY` - `console` prints messages, `africastalking` sends them
 - `LLM_ENABLED` - Turns the Claude second opinion on or off
+- `LLM_DAILY_LIMIT` - Claude calls a day for the whole service, defaults to `2000`
 - `COUNSELOR_TOKENS` - Counselor names and dashboard tokens
 - `COUNSELOR_ALERT_NUMBERS` - Phones paged for crisis cases, required in production
 - `MAX_REPLIES_PER_HOUR` - Reply limit per person, defaults to `20`

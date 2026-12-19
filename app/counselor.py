@@ -1,4 +1,5 @@
 import hmac
+import logging
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -11,6 +12,8 @@ from app.privacy import decrypt, encrypt, mask_phone
 # the api behind the counselor dashboard
 # every action goes in the audit log and numbers stay masked unless a counselor chooses to reveal one
 
+log = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/api/counselor", tags=["counselor"])
 
 
@@ -18,8 +21,9 @@ def current_counselor(authorization: str = Header(default="")):
     # returns the counselor's name for a valid token
     token = authorization.removeprefix("Bearer ").strip()
     for known, name in get_settings().counselor_tokens.items():
-        if token and hmac.compare_digest(token, known):
+        if token and hmac.compare_digest(token.encode(), known.encode()):
             return name
+    log.warning("counselor api refused, wrong token")
     raise HTTPException(status_code=401, detail="Invalid counselor token")
 
 

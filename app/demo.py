@@ -1,5 +1,6 @@
 import re
 import secrets
+import time
 from collections import OrderedDict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -19,6 +20,8 @@ from app.ussd import handle_ussd
 
 max_sessions = 300
 max_actions_per_session = 150
+# new demos a minute for everyone together, so a script can't churn sessions and push real visitors out
+max_starts_per_minute = 30
 demo_counselor = "Demo counselor"
 
 router = APIRouter(prefix="/api/demo", tags=["demo"])
@@ -33,6 +36,8 @@ class demo_store:
         self.actions = {}
         # case ids whose alert went out to the on call counselors
         self.paged = set()
+        # start times in the last minute
+        self.starts = []
 
 
 store = demo_store()
@@ -108,6 +113,11 @@ class text_body(BaseModel):
 
 @router.post("/start", dependencies=[Depends(enabled)])
 def start():
+    now = time.monotonic()
+    store.starts = [t for t in store.starts if now - t < 60]
+    if len(store.starts) >= max_starts_per_minute:
+        raise HTTPException(status_code=429, detail="The demo is busy. Try again in a minute.")
+    store.starts.append(now)
     _install()
     sid, phone = secrets.token_urlsafe(16), _new_phone()
     store.sessions[sid] = phone

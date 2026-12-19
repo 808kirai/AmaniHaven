@@ -26,7 +26,8 @@ class console_gateway:
 
     async def send(self, to, message):
         self.sent.append((to, message))
-        log.info("sms to %s %s", mask_phone(to), message)
+        # the length only, message text never goes in the log
+        log.info("sms to %s, %d characters", mask_phone(to), len(message))
         return True
 
 
@@ -54,7 +55,9 @@ class africas_talking_gateway:
             recipients = r.json().get("SMSMessageData", {}).get("Recipients", [])
             ok = bool(recipients) and all(rec.get("status") == "Success" for rec in recipients)
             if not ok:
-                log.error("africa's talking rejected sms to %s %s", mask_phone(to), recipients)
+                # their answer repeats the full number, so only the statuses are logged
+                statuses = [rec.get("status") for rec in recipients]
+                log.error("africa's talking rejected sms to %s %s", mask_phone(to), statuses)
             return ok
         except httpx.HTTPError as e:
             log.error("africa's talking request failed for %s %s", mask_phone(to), e)
