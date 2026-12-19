@@ -104,6 +104,7 @@ Layout
 - `app/counselor.py` - Counselor API
 - `app/static/counselor.html` - Counselor dashboard
 - `app/privacy.py` - Hashing, encryption and number masking
+- `app/headers.py` - Security headers on every response, and the browser runs only our own pages' scripts. The automatic API pages are off in production
 - `app/db.py` - Storage, retention purge and right to erasure
 - `app/gateway.py` - Africa's Talking SMS sending
 - `app/demo.py` and `app/static/demo.html` - The public demo page
