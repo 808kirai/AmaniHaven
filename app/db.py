@@ -285,11 +285,17 @@ def audit(actor, action, case_id=None):
 
 def purge_expired(retention_days):
     # delete messages, check ins and closed cases older than the retention window
+    # then people quiet for the whole window, unless a counselor still has their case open
     cutoff = _since(timedelta(days=retention_days))
     with tx() as c:
         n = c.execute("delete from messages where created_at < ?", (cutoff,)).rowcount
         c.execute("delete from cases where status = 'closed' and updated_at < ?", (cutoff,))
         c.execute("delete from checkins where created_at < ?", (cutoff,))
+        c.execute(
+            "delete from users where last_seen < ? and user_hash not in "
+            "(select user_hash from cases where status != 'closed')",
+            (cutoff,),
+        )
     return n
 
 

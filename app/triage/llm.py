@@ -1,4 +1,5 @@
 import logging
+from datetime import date
 from typing import Literal
 
 import anthropic
@@ -57,14 +58,40 @@ def _get_client():
     return _client
 
 
+# how much of each message the model sees, the rules always read all of it
+max_chars = 1600
+
+
+def _clean(text):
+    # angle brackets are dropped so nobody can close the tags and write outside them
+    return text[:max_chars].replace("<", "(").replace(">", ")")
+
+
 def _render(text, history):
     # tags keep the person's words clearly marked as data
-    earlier = "\n".join(f"<earlier>{h}</earlier>" for h in history[-3:])
-    return f"{earlier}\n<message>{text}</message>".strip()
+    earlier = "\n".join(f"<earlier>{_clean(h)}</earlier>" for h in history[-3:])
+    return f"{earlier}\n<message>{_clean(text)}</message>".strip()
+
+
+# calls made today, so a flood of messages can't run up an unbounded bill
+_usage = {"day": None, "calls": 0}
+
+
+def _within_budget():
+    today = date.today()
+    if _usage["day"] != today:
+        _usage["day"], _usage["calls"] = today, 0
+    if _usage["calls"] >= get_settings().llm_daily_limit:
+        return False
+    _usage["calls"] += 1
+    return True
 
 
 async def classify(text, history):
     s = get_settings()
+    if not _within_budget():
+        log.warning("llm triage daily limit reached, using rules only")
+        return None
     try:
         response = await _get_client().beta.messages.parse(
             model=s.llm_model,

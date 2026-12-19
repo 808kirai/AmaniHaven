@@ -13,6 +13,7 @@ from app.config import get_settings
 from app.counselor import router as counselor_router
 from app.demo import router as demo_router
 from app.headers import security_headers
+from app.limits import body_limit, redact_access_log
 from app.sms import handle_inbound_sms
 from app.ussd import handle_ussd
 
@@ -23,6 +24,7 @@ from app.ussd import handle_ussd
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("amanihaven")
+redact_access_log()
 
 static_dir = Path(__file__).parent / "static"
 
@@ -57,16 +59,23 @@ app = FastAPI(
     redoc_url=None if _production else "/redoc",
     openapi_url=None if _production else "/openapi.json",
 )
+app.add_middleware(body_limit)
 app.add_middleware(security_headers, https=_production)
 app.include_router(counselor_router)
 app.include_router(demo_router)
+
+
+def same(given, expected):
+    # constant time, and bytes so an odd character can't make compare_digest raise
+    return hmac.compare_digest(given.encode(), expected.encode())
 
 
 def verify_webhook(key: str = Query(default="")):
     # africa's talking doesn't sign callbacks, so the callback urls carry a secret key
     # also allow list their ip ranges at the load balancer
     secret = get_settings().webhook_secret
-    if secret and not hmac.compare_digest(key, secret):
+    if secret and not same(key, secret):
+        log.warning("webhook refused, wrong key")
         raise HTTPException(status_code=403)
 
 
@@ -78,10 +87,10 @@ def health():
 @app.post("/ussd", response_class=PlainTextResponse, dependencies=[Depends(verify_webhook)])
 async def ussd(
     background: BackgroundTasks,
-    sessionId: str = Form(...),
-    phoneNumber: str = Form(...),
-    text: str = Form(default=""),
-    serviceCode: str = Form(default=""),
+    sessionId: str = Form(..., max_length=100),
+    phoneNumber: str = Form(..., max_length=20),
+    text: str = Form(default="", max_length=200),
+    serviceCode: str = Form(default="", max_length=30),
 ):
     result = handle_ussd(phoneNumber, text)
     for followup in result.followups:
@@ -106,16 +115,21 @@ async def _safe_handle_sms(phone, text):
         log.exception("failed to handle inbound sms")
 
 
+# ten sms segments
+max_sms_chars = 1600
+
+
 @app.post("/sms/inbound", dependencies=[Depends(verify_webhook)])
 async def sms_inbound(
     background: BackgroundTasks,
-    from_: str = Form(..., alias="from"),
+    from_: str = Form(..., alias="from", max_length=20),
     text: str = Form(default=""),
     to: str = Form(default=""),
     id: str = Form(default=""),
 ):
     # answer straight away, triage can take a few seconds and africa's talking retries slow callbacks
-    background.add_task(_safe_handle_sms, from_, text)
+    # a long message is cut rather than refused, so a crisis text is never lost
+    background.add_task(_safe_handle_sms, from_, text[:max_sms_chars])
     return {"ok": True}
 
 
@@ -142,7 +156,8 @@ def demo_page():
 def require_admin(authorization: str = Header(default="")):
     token = authorization.removeprefix("Bearer ").strip()
     admin = get_settings().admin_token
-    if not admin or not hmac.compare_digest(token, admin):
+    if not admin or not same(token, admin):
+        log.warning("admin api refused, wrong token")
         raise HTTPException(status_code=401)
 
 

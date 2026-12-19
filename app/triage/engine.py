@@ -1,8 +1,12 @@
+import logging
+
 from app.config import get_settings
 from app.triage import llm
 from app.triage.rules import assess, tier_rank, triage_result
 
 # rules first, then claude as a second opinion that can only raise the tier
+
+log = logging.getLogger(__name__)
 
 
 def combine(rules, model):
@@ -26,4 +30,11 @@ async def triage(text, history):
     # crisis is already the top tier, so there is nothing for the model to add
     if rules.tier == "crisis" or not get_settings().llm_enabled:
         return rules
-    return combine(rules, await llm.classify(text, history))
+    # any surprise from the model call leaves the rules standing, so the person still gets a reply
+    try:
+        model = await llm.classify(text, history)
+    except Exception as e:  # noqa: BLE001
+        # the type only, an error can echo the person's words
+        log.error("llm triage failed with %s, using rules only", type(e).__name__)
+        model = None
+    return combine(rules, model)

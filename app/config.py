@@ -78,6 +78,8 @@ class settings:
     llm_enabled: bool = field(default_factory=lambda: os.getenv("LLM_ENABLED", "true").lower() == "true")
     llm_model: str = field(default_factory=_env("LLM_MODEL", "claude-opus-5-5"))
     llm_timeout_seconds: float = field(default_factory=lambda: float(os.getenv("LLM_TIMEOUT_SECONDS", "20")))
+    # model calls a day for the whole service, past it the rules carry on alone
+    llm_daily_limit: int = field(default_factory=lambda: int(os.getenv("LLM_DAILY_LIMIT", "2000")))
 
     # people and limits
     max_replies_per_hour: int = field(default_factory=lambda: int(os.getenv("MAX_REPLIES_PER_HOUR", "20")))
