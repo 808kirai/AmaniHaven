@@ -1,6 +1,7 @@
 import asyncio
 import hmac
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from app import db
 from app.config import get_settings
 from app.counselor import router as counselor_router
 from app.demo import router as demo_router
+from app.headers import security_headers
 from app.sms import handle_inbound_sms
 from app.ussd import handle_ussd
 
@@ -46,7 +48,16 @@ async def lifespan(app):
     task.cancel()
 
 
-app = FastAPI(title="AmaniHaven", lifespan=lifespan)
+# the automatic api pages stay off in production
+_production = os.getenv("APP_ENV", "development").lower() == "production"
+app = FastAPI(
+    title="AmaniHaven",
+    lifespan=lifespan,
+    docs_url=None if _production else "/docs",
+    redoc_url=None if _production else "/redoc",
+    openapi_url=None if _production else "/openapi.json",
+)
+app.add_middleware(security_headers, https=_production)
 app.include_router(counselor_router)
 app.include_router(demo_router)
 
